@@ -4104,6 +4104,7 @@ html[data-theme="dark"] ::selection{
         <label style="font-size:12.5px;font-weight:600;color:var(--ink-soft);margin:0;">MOM's (Key Points Discussed)</label>
         <div style="display:flex;gap:8px;align-items:center;">
           <span style="font-size:11.5px;color:var(--muted);">Type translation directly, or use ✨ AI</span>
+          <button class="btn btn-sm" title="Change Groq API key" style="background:#fff;color:var(--ink-soft);border:1px solid var(--line, #ddd);cursor:pointer;" onclick="momSetApiKey()">🔑 API Key</button>
           <button class="btn btn-sm" style="background:var(--late-soft);color:var(--late);border:none;cursor:pointer;" onclick="momTranslateAllRows()">
             <span id="momTransAllIcon">✨</span> Translate All
           </button>
@@ -12370,19 +12371,18 @@ function momDeleteRow(idx){
 // invalid/expired (401/403), never for any other kind of error.
 // Hardcoded so the key works everywhere (including mobile browsers where
 // localStorage can be blocked/cleared) without ever prompting the user.
-const MOM_HARDCODED_GROQ_KEY = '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';
+const MOM_HARDCODED_GROQ_KEY = ''; // apni nayi free Groq key yahan paste kar sakte ho, ya khali chhorho - pehli dafa prompt aayega
 
 let _momApiKeyMemory = null;
 
 function momGetApiKey(){
-  if(MOM_HARDCODED_GROQ_KEY) return MOM_HARDCODED_GROQ_KEY;
   if(_momApiKeyMemory) return _momApiKeyMemory;
   try{
     const stored = localStorage.getItem('pec_groq_key') || '';
     if(stored) _momApiKeyMemory = stored;
-    return stored;
+    return stored || MOM_HARDCODED_GROQ_KEY || '';
   }catch(e){
-    return _momApiKeyMemory || '';
+    return _momApiKeyMemory || MOM_HARDCODED_GROQ_KEY || '';
   }
 }
 function momStoreApiKey(key){
@@ -12397,7 +12397,7 @@ function momStoreApiKey(key){
 }
 function momSetApiKey(){
   const existing = momGetApiKey();
-  const key = prompt('Enter your FREE Groq API key.\nGet one at https://console.groq.com/keys (no credit card needed, starts with "gsk_"). You only need to enter this once — it will be remembered until it expires or stops working.', existing);
+  const key = prompt('Enter a FREE API key (Gemini or Groq).\n• OpenRouter: openrouter.ai/keys (starts with sk-or-)\n• Google Gemini: aistudio.google.com/app/apikey (AIza)\n• Groq: console.groq.com/keys (gsk_)\nYou only need to enter this once.', existing);
   if(key === null) return;
   const trimmed = key.trim();
   if(trimmed){
@@ -12409,7 +12409,17 @@ function momSetApiKey(){
   }
 }
 
-async function momCallClaudeTranslate(topic, highlights){
+function momPromptNewKey(msg){
+  const key = prompt(msg, '');
+  if(key === null) return false;
+  const t = key.trim();
+  if(!t) return false;
+  momStoreApiKey(t);
+  momShowToast('✅ Nayi API key save ho gayi.');
+  return true;
+}
+
+async function momCallClaudeTranslate(topic, highlights, _retried){
   let apiKey = momGetApiKey();
   if(!apiKey){
     momSetApiKey();
@@ -12427,38 +12437,147 @@ Respond ONLY with a JSON object, no markdown, no explanation:
 
 If the input is already in English, clean it up and return it properly. Do not add extra text.`;
 
-  let res;
-  try{
-    res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model:'llama-3.3-70b-versatile',
-        messages:[{ role:'user', content: prompt_ }],
-        response_format:{ type:'json_object' }
-      })
-    });
-  }catch(networkErr){
-    // Network/CORS failure — the key itself is fine, so keep it saved and
-    // just report the problem instead of asking for the key again.
-    throw new Error('Could not reach the translation service. Check your internet connection and try again.');
-  }
+  const isGemini = /^AIza/.test(apiKey);
+  let text = '';
 
-  if(!res.ok){
-    let detail = '';
-    try{ detail = (await res.json()).error?.message || ''; }catch(e){}
-    if(res.status === 401 || res.status === 403){
-      throw new Error('The translation service key has stopped working — please let the site owner know.');
+  if(isGemini){
+    // ── GOOGLE GEMINI (free, key from https://aistudio.google.com/app/apikey) ──
+    // Model names change over time, so ask Google which models this key can use.
+    let models = ['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest'];
+    try{
+      const lr = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', { headers:{ 'x-goog-api-key': apiKey } });
+      if(lr.ok){
+        const lj = await lr.json();
+        const avail = (lj.models||[])
+          .filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent'))
+          .map(m=>m.name.replace('models/',''))
+          .filter(n=>/flash/i.test(n) && !/image|tts|live|audio|thinking|exp|preview|embedding|robotics|computer/i.test(n));
+        // prefer lite/latest (best free limits), then the rest
+        avail.sort((x,y)=>(/lite/.test(y)?1:0)-(/lite/.test(x)?1:0));
+        if(avail.length) models = [...new Set([...avail, ...models])].slice(0,6);
+      } else if(lr.status===400 || lr.status===401 || lr.status===403){
+        let j=null; try{ j = await lr.json(); }catch(e){}
+        const msg = j?.error?.message || '';
+        if(/API key not valid|API_KEY_INVALID|expired/i.test(msg) || lr.status===401) return momHandleBadKey(topic, highlights, _retried);
+        throw new Error('Gemini: ' + (msg || ('Error ' + lr.status)));
+      }
+    }catch(e){
+      if(e && e.message && e.message.startsWith('Gemini:')) throw e;
+      if(e && e.message && /Could not reach/.test(e.message)) throw e;
     }
-    throw new Error(detail || `Request failed (${res.status})`);
+
+    let lastErr = null, ok = false;
+    for(const m of models){
+      let res;
+      try{
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({
+            contents:[{ parts:[{ text: prompt_ }] }],
+            generationConfig:{ responseMimeType:'application/json', temperature:0.2 }
+          })
+        });
+      }catch(e){
+        throw new Error('Gemini tak connection nahi ho raha (internet/VPN/adblock check karo). Pakistan mein kabhi kabhi VPN chahiye hota hai.');
+      }
+      if(res.ok){
+        const data = await res.json();
+        text = data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('') || '';
+        if(!text){ lastErr = new Error('Gemini ne khali jawab diya (' + (data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason || 'unknown') + ').'); continue; }
+        ok = true; break;
+      }
+      let detail = '';
+      try{ const j = await res.json(); detail = j.error?.message || ''; }catch(e){}
+      console.warn('Gemini', m, res.status, detail);
+      if(res.status===400 && /API key not valid|API_KEY_INVALID/i.test(detail)) return momHandleBadKey(topic, highlights, _retried);
+      if(res.status===401) return momHandleBadKey(topic, highlights, _retried);
+      if(res.status===400 && /location is not supported/i.test(detail)){
+        throw new Error('Gemini aapke region mein supported nahi (VPN lagao) ya Groq/OpenRouter use karo.');
+      }
+      lastErr = new Error('Gemini (' + m + ') ' + res.status + ': ' + (detail || 'error').slice(0,160));
+      continue; // try the next model for 403/404/429/5xx
+    }
+    if(!ok) throw lastErr || new Error('Gemini translation failed.');
+  } else if(/^sk-or-/.test(apiKey)){
+    // ── OPENROUTER (free models, key from https://openrouter.ai/keys) ──
+    let models = ['openrouter/free'];
+    try{
+      const lr = await fetch('https://openrouter.ai/api/v1/models');
+      if(lr.ok){
+        const lj = await lr.json();
+        const free = (lj.data||[]).filter(m=>/:free$/.test(m.id) && !/image|vision|audio|embed|lyria/i.test(m.id));
+        const pref = x=>/llama-3\.3|qwen.*(72|235|32)|gemma-3|deepseek.*v3|mistral|gpt-oss/i.test(x)?0:1;
+        free.sort((a,b)=>pref(a.id)-pref(b.id));
+        models = [...models, ...free.slice(0,5).map(m=>m.id)];
+      }
+    }catch(e){}
+    let lastErr=null, ok=false;
+    for(const m of models){
+      let res;
+      try{
+        res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json', 'Authorization':`Bearer ${apiKey}` },
+          body: JSON.stringify({ model:m, temperature:0.2, messages:[{ role:'user', content: prompt_ }] })
+        });
+      }catch(e){
+        throw new Error('OpenRouter tak connection nahi ho raha. Internet/VPN/adblock check karo.');
+      }
+      if(res.status===401) return momHandleBadKey(topic, highlights, _retried);
+      if(res.ok){
+        const data = await res.json();
+        text = data.choices?.[0]?.message?.content || '';
+        if(text){ ok=true; break; }
+        lastErr = new Error('OpenRouter ne khali jawab diya.'); continue;
+      }
+      let detail=''; try{ const j=await res.json(); detail=j.error?.message||''; }catch(e){}
+      console.warn('OpenRouter', m, res.status, detail);
+      lastErr = new Error('OpenRouter (' + m + ') ' + res.status + ': ' + (detail||'error').slice(0,160));
+    }
+    if(!ok) throw lastErr || new Error('OpenRouter translation failed.');
+  } else {
+    // ── GROQ (key starts with gsk_) ──
+    let res;
+    try{
+      res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization': `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model:'llama-3.3-70b-versatile',
+          messages:[{ role:'user', content: prompt_ }],
+          response_format:{ type:'json_object' }
+        })
+      });
+    }catch(networkErr){
+      throw new Error('Could not reach the translation service. Check your internet connection and try again.');
+    }
+    if(!res.ok){
+      let detail = '';
+      try{ detail = (await res.json()).error?.message || ''; }catch(e){}
+      if(res.status === 401 || res.status === 403) return momHandleBadKey(topic, highlights, _retried);
+      throw new Error(detail || `Request failed (${res.status})`);
+    }
+    const data = await res.json();
+    text = data.choices?.[0]?.message?.content || '';
   }
 
-  const data = await res.json();
-  const text = (data.choices?.[0]?.message?.content || '').replace(/```json|```/g,'').trim();
-  return JSON.parse(text);
+  text = text.replace(/```json|```/g,'').trim();
+  try{ return JSON.parse(text); }
+  catch(e){
+    const mm = text.match(/\{[\s\S]*\}/);
+    if(mm){ try{ return JSON.parse(mm[0]); }catch(e2){} }
+    throw new Error('Translation ka format samajh nahi aaya, dobara try karo.');
+  }
+}
+
+function momHandleBadKey(topic, highlights, _retried){
+  momStoreApiKey('');
+  if(!_retried){
+    const ok = momPromptNewKey('Purani API key kaam nahi kar rahi (expire ya invalid).\nNayi FREE key paste karo:\n• OpenRouter: openrouter.ai/keys (sk-or-...)\n• Google Gemini: aistudio.google.com/app/apikey (AIza...)\n• Groq: console.groq.com/keys (gsk_...)');
+    if(ok) return momCallClaudeTranslate(topic, highlights, true);
+  }
+  throw new Error('API key invalid hai. "🔑 API Key" button se nayi key daalo.');
 }
 
 async function momTranslateRow(idx){
