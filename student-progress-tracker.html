@@ -334,6 +334,7 @@ body{
   gap:2px;
   padding:14px 12px;
 }
+a.tab-btn{ text-decoration:none; box-sizing:border-box; display:block; }
 .tab-btn{
   border:none;
   background:transparent;
@@ -1970,6 +1971,25 @@ body{
   color:#8cf0d0;
 }
 
+/* Collapsed (icon-only) sidebar: every number box sits exactly in the
+   centre of its button, with equal size for all buttons (desktop only). */
+@media (min-width:901px){
+  .sidebar.collapsed .tab-nav{ align-items:center; padding:12px 6px; gap:6px; }
+  .sidebar.collapsed .tab-btn{
+    display:flex; align-items:center; justify-content:center;
+    box-sizing:border-box; width:42px; height:42px; min-height:42px;
+    padding:0; margin:0 auto; border:1px solid transparent; border-radius:10px;
+    transform:none;
+  }
+  .sidebar.collapsed .tab-btn:hover{ transform:none; }
+  .sidebar.collapsed .tab-btn.active{ border:1px solid var(--amber); }
+  .sidebar.collapsed .tab-btn .num{
+    display:flex; align-items:center; justify-content:center;
+    box-sizing:border-box; width:28px; height:28px; margin:0; padding:0;
+    border-radius:8px; font-size:12.5px; line-height:1; text-align:center;
+  }
+}
+
 /* Content rhythm */
 .main-content{ background:transparent; }
 .today-classes-row{
@@ -2435,6 +2455,18 @@ html[data-theme="dark"] ::selection{
   background:var(--portal-teal);
   background-clip:padding-box;
 }
+
+/* Dashboard fee/progress rows: when the card is narrow (e.g. the half-width
+   Fix Deposit / Notes Fees cards on a phone in desktop mode) the name, bar and
+   amount stack instead of spilling out of the card. */
+#dashContent .dash-panel{ min-width:0; }
+.fee-track-list{ container-type:inline-size; min-width:0; }
+.fee-track-row, .fee-track-row > *{ min-width:0; }
+@container (max-width:480px){
+  .fee-track-row{ grid-template-columns:minmax(0,1fr); gap:8px; padding:12px 14px 12px 16px; }
+  .fee-track-notes{ text-align:left; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .fee-track-notes .lbl{ display:inline; margin-top:0; }
+}
 </style>
 </head>
 <body>
@@ -2487,24 +2519,24 @@ html[data-theme="dark"] ::selection{
   </div>
 
   <nav class="tab-nav">
-    <button class="tab-btn active" data-tab="tab-dashboard"><span class="num">01</span>Dashboard</button>
-    <button class="tab-btn" data-tab="tab-students"><span class="num">02</span>Students</button>
-    <button class="tab-btn" data-tab="tab-subjects"><span class="num">03</span>Subjects &amp; Marks</button>
-    <button class="tab-btn" data-tab="tab-report"><span class="num">04</span>Student Report</button>
-    <button class="tab-btn" data-tab="tab-ranking"><span class="num">05</span>Class Ranking</button>
-    <button class="tab-btn" data-tab="tab-overview"><span class="num">06</span>Monthly Overview</button>
-    <button class="tab-btn" data-tab="tab-courseprogress"><span class="num">07</span>Course Progress</button>
-    <button class="tab-btn" data-tab="tab-coursebreakup"><span class="num">08</span>Course Breakup</button>
-    <button class="tab-btn" data-tab="tab-attendance"><span class="num">09</span>Attendance</button>
-    <button class="tab-btn" data-tab="tab-timetable"><span class="num">10</span>Timetable</button>
-    <button class="tab-btn" data-tab="tab-students-data"><span class="num">11</span>Students Data</button>
-    <button class="tab-btn" data-tab="tab-mom"><span class="num">12</span>MOM's</button>
-    <button class="tab-btn" data-tab="tab-fund"><span class="num">13</span>Fund Account</button>
-    <button class="tab-btn" data-tab="tab-deposit"><span class="num">14</span>Deposit Record</button>
-    <button class="tab-btn" data-tab="tab-classrating"><span class="num">15</span>Daily Class Rating</button>
-    <button class="tab-btn" data-tab="tab-papertimetable"><span class="num">16</span>Monthly Paper Timetable</button>
-    <button class="tab-btn" data-tab="tab-awardlist"><span class="num">17</span>Award List</button>
-    <button class="tab-btn" data-tab="tab-invigilation"><span class="num">18</span>Invigilation List</button>
+    <a class="tab-btn active" data-tab="tab-dashboard" href="#tab-dashboard"><span class="num">01</span>Dashboard</a>
+    <a class="tab-btn" data-tab="tab-students" href="#tab-students"><span class="num">02</span>Students</a>
+    <a class="tab-btn" data-tab="tab-subjects" href="#tab-subjects"><span class="num">03</span>Subjects &amp; Marks</a>
+    <a class="tab-btn" data-tab="tab-report" href="#tab-report"><span class="num">04</span>Student Report</a>
+    <a class="tab-btn" data-tab="tab-ranking" href="#tab-ranking"><span class="num">05</span>Class Ranking</a>
+    <a class="tab-btn" data-tab="tab-overview" href="#tab-overview"><span class="num">06</span>Monthly Overview</a>
+    <a class="tab-btn" data-tab="tab-courseprogress" href="#tab-courseprogress"><span class="num">07</span>Course Progress</a>
+    <a class="tab-btn" data-tab="tab-coursebreakup" href="#tab-coursebreakup"><span class="num">08</span>Course Breakup</a>
+    <a class="tab-btn" data-tab="tab-attendance" href="#tab-attendance"><span class="num">09</span>Attendance</a>
+    <a class="tab-btn" data-tab="tab-timetable" href="#tab-timetable"><span class="num">10</span>Timetable</a>
+    <a class="tab-btn" data-tab="tab-students-data" href="#tab-students-data"><span class="num">11</span>Students Data</a>
+    <a class="tab-btn" data-tab="tab-mom" href="#tab-mom"><span class="num">12</span>MOM's</a>
+    <a class="tab-btn" data-tab="tab-fund" href="#tab-fund"><span class="num">13</span>Fund Account</a>
+    <a class="tab-btn" data-tab="tab-deposit" href="#tab-deposit"><span class="num">14</span>Deposit Record</a>
+    <a class="tab-btn" data-tab="tab-classrating" href="#tab-classrating"><span class="num">15</span>Daily Class Rating</a>
+    <a class="tab-btn" data-tab="tab-papertimetable" href="#tab-papertimetable"><span class="num">16</span>Monthly Paper Timetable</a>
+    <a class="tab-btn" data-tab="tab-awardlist" href="#tab-awardlist"><span class="num">17</span>Award List</a>
+    <a class="tab-btn" data-tab="tab-invigilation" href="#tab-invigilation"><span class="num">18</span>Invigilation List</a>
   </nav>
 </aside>
 
@@ -3139,6 +3171,7 @@ html[data-theme="dark"] ::selection{
     <div style="margin-bottom:14px; max-width:280px;">
       <label for="progressMonthSelect">Show data for month</label>
       <select id="progressMonthSelect"></select>
+      <button type="button" class="btn btn-outline btn-sm" id="setCurrentMonthBtn" style="margin-top:8px;" title="If the wrong month is labelled (current), fix it here">📅 Fix current month</button>
     </div>
 
     <div id="progressReadOnlyNote" style="display:none; margin-bottom:12px; font-size:12.5px; color:var(--muted); background:var(--panel-2, #f2f2f2); padding:8px 12px; border-radius:8px;"></div>
@@ -3211,7 +3244,6 @@ html[data-theme="dark"] ::selection{
     <div style="display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;">
       <span class="active-month-pill" style="align-self:center; font-size:12px; font-weight:600; color:var(--muted); background:var(--panel-2, #f2f2f2); padding:6px 12px; border-radius:999px;">Recording: —</span>
       <button type="button" class="btn btn-outline btn-sm" id="reportAddStudentBtn">+ Add New Student</button>
-      <button type="button" class="btn btn-outline btn-sm" id="startNewMonthBtn" title="Archive this month's marks as Previous and clear Current for the new month">⏭️ Start New Month</button>
     </div>
   </div>
 
@@ -4322,7 +4354,7 @@ html[data-theme="dark"] ::selection{
      ============================================================ -->
 <div id="tab-fund" class="section">
   <div class="section-title">Fund Account</div>
-  <p class="section-sub">Click "Edit" to unlock the table, then fill in the date, description, credit, debit, contribution, total and current balance for each row. Click "Edit" again to lock it back. Download the ledger as CSV any time.</p>
+  <p class="section-sub">Click "Edit" to unlock the table, then fill in the date, description, credit, debit, contribution and total for each row. The TOTAL row at the bottom adds up every row automatically as you type, including any rows you add. Click "Edit" again to lock it back. Download the ledger as CSV any time.</p>
 
   <div class="card">
     <div class="tt-toolbar">
@@ -4935,7 +4967,7 @@ function seedDefaultFund(){
   if(!STATE.fund || STATE.fund.length === 0){
     STATE.fund = [];
     for(let i = 0; i < 50; i++){
-      STATE.fund.push({id: uid('fund'), date:'', description:'', credit:'', debit:'', contribution:'', total:'', current:''});
+      STATE.fund.push({id: uid('fund'), date:'', description:'', credit:'', debit:'', contribution:'', total:''});
     }
   }
   STATE.fundSeeded = true;
@@ -5518,15 +5550,50 @@ function activateTab(tabId, opts){
   if(tabId === 'tab-papertimetable'){ renderPaperTimetable(); }
 
   if(persist){
-    try{ localStorage.setItem('spt_active_tab', tabId); }catch(e){}
+    try{ sessionStorage.setItem('spt_active_tab', tabId); }catch(e){}
+    try{ history.replaceState(null, '', location.pathname + location.search + '#' + tabId); }catch(e){}
   }
   return true;
 }
 
+// Each sidebar item is a real link (…?role=…#tab-xxx). A normal left click
+// switches section in place; right-click → "Open link in new tab", middle
+// click, or Ctrl/Cmd/Shift+click open that section in a NEW browser tab while
+// this tab stays exactly where it is.
 document.querySelectorAll('.tab-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
+  btn.setAttribute('href', location.pathname + location.search + '#' + btn.dataset.tab);
+  btn.addEventListener('click', (e)=>{
+    if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return; // let the browser open a new tab/window
+    e.preventDefault();
     activateTab(btn.dataset.tab);
   });
+});
+
+// Which section should this browser tab open on?
+//  1) the section named in the link (#tab-xxx) — new-tab links and refreshes
+//  2) after a plain refresh: the section this tab was last on
+//  3) otherwise (fresh visit): nothing -> Dashboard (first section)
+function getStartTab(){
+  const ok = (id)=>{
+    if(!id) return null;
+    const b = document.querySelector('.tab-btn[data-tab="' + id + '"]');
+    return (b && b.style.display !== 'none' && document.getElementById(id)) ? id : null;
+  };
+  let t = ok((location.hash || '').replace('#',''));
+  if(t) return t;
+  let isReload = false;
+  try{ const nav = performance.getEntriesByType('navigation')[0]; isReload = !!nav && nav.type === 'reload'; }catch(e){}
+  if(isReload){
+    try{ t = ok(sessionStorage.getItem('spt_active_tab')); }catch(e){}
+    if(t) return t;
+  }
+  return null;
+}
+try{ localStorage.removeItem('spt_active_tab'); }catch(e){} // old shared setting that made every visit reopen the last tab (e.g. MOM's)
+window.addEventListener('hashchange', ()=>{
+  const t = (location.hash || '').replace('#','');
+  const b = document.querySelector('.tab-btn[data-tab="' + t + '"]');
+  if(b && b.style.display !== 'none'){ try{ activateTab(t, {persist:false}); }catch(e){ console.error(e); } }
 });
 
 // Reopen whichever section was last viewed instead of always landing back
@@ -5534,8 +5601,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
 // yet, or the saved tab is hidden for this access role (e.g. an Admin/
 // Academia/Teachers/Examination panel that only shows a subset of tabs).
 (function(){
-  let savedTab = null;
-  try{ savedTab = localStorage.getItem('spt_active_tab'); }catch(e){}
+  const savedTab = getStartTab();
   if(!savedTab) return;
   const btn = document.querySelector('.tab-btn[data-tab="' + savedTab + '"]');
   if(!btn || btn.style.display === 'none') return;
@@ -5868,6 +5934,7 @@ function importCsvToMonth(rows, month, slot){
   if(!hasStudentCol) return { error:'Could not find a "Student Name" column. Please check the format and try again.' };
 
   let studentsAdded = 0, subjectsAdded = 0, marksAdded = 0;
+  if(slot === 'current' && month){ STATE.activeMonth = month; } // the month you import as "Current" IS the current month
   freezeMaxValues(); // lock older months' max before this import can touch a subject's default max
 
   if(hasSubjectCol){
@@ -5972,6 +6039,11 @@ function importCsvToMonth(rows, month, slot){
 
 function refreshEverythingAfterImport(){
   saveState();
+  if(typeof updateActiveMonthPills==='function') updateActiveMonthPills();
+  if(typeof refreshDashboardDropdown==='function') refreshDashboardDropdown();
+  if(typeof renderDashStudentProgress==='function') renderDashStudentProgress();
+  if(typeof renderDashOverallAvg==='function') renderDashOverallAvg();
+  if(typeof renderDashboard==='function') renderDashboard();
   renderStudentList();
   renderSubjectList();
   refreshMarksDropdowns();
@@ -6355,6 +6427,20 @@ document.getElementById('marksEditToggleBtn').addEventListener('click', ()=>{
   renderMarksTable();
 });
 
+document.getElementById('setCurrentMonthBtn').addEventListener('click', ()=>{
+  const active = STATE.activeMonth || currentCalendarMonth();
+  const input = prompt('Which month do the "Current" marks belong to?\n\nEnter as YYYY-MM  (example: 2026-10 for October 2026).\nThe month before it becomes "Previous".', active);
+  if(input === null) return;
+  const m = input.trim();
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)){ alert('Please use the format YYYY-MM, e.g. 2026-10'); return; }
+  if(m === active) return;
+  STATE.activeMonth = m;
+  const sel = document.getElementById('progressMonthSelect');
+  if(sel) sel.value = m;
+  updateActiveMonthPills();
+  refreshAllMarksViews();
+});
+
 document.getElementById('progressMonthSelect').addEventListener('change', ()=>{
   renderMarksTable();
 });
@@ -6396,19 +6482,19 @@ function renderMarksTable(){
   // Only the active (current) month can be typed into directly — a past
   // month's numbers are locked and read from marksHistory instead, so
   // switching months to look something up can never overwrite live data.
-  const effectiveEditMode = marksEditMode && isActiveMonth;
+  const effectiveEditMode = marksEditMode; // editable for every month — changes sync to whole website
 
   const editBtn = document.getElementById('marksEditToggleBtn');
-  if(editBtn) editBtn.style.display = isActiveMonth ? '' : 'none';
+  if(editBtn) editBtn.style.display = '';
   const addBtn = document.getElementById('marksAddStudentBtn');
-  if(addBtn && !isActiveMonth) addBtn.style.display = 'none';
+  if(addBtn) addBtn.style.display = marksEditMode ? 'inline-block' : 'none';
   const note = document.getElementById('progressReadOnlyNote');
   if(note){
-    if(isActiveMonth){
-      note.style.display = 'none';
-    }else{
+    if(marksEditMode){
       note.style.display = 'block';
-      note.textContent = `Viewing ${monthLabel(selectedMonth)} — read-only. Switch back to "${monthLabel(activeMonth)} (current)" above to edit marks.`;
+      note.textContent = `Editing ${monthLabel(selectedMonth)} marks — type a new number and press Enter (or click elsewhere). It updates this student everywhere: Dashboard, Report, Ranking, Monthly Overview and Award List.`;
+    }else{
+      note.style.display = 'none';
     }
   }
 
@@ -6497,8 +6583,10 @@ function renderMarksTable(){
       }
 
       if(effectiveEditMode){
-        return `<td class="num-cell" style="text-align:center;" contenteditable="true" data-student="${stu.id}" data-subject="${sub.id}" data-field="current">${cur !== null ? cur : ''}</td>`
-          + `<td style="text-align:center;color:var(--muted);font-size:12px;" contenteditable="true" data-subject="${sub.id}" data-field="max">${maxVal}</td>`;
+        const _maxCellEdit = isActiveMonth
+          ? `<td style="text-align:center;color:var(--muted);font-size:12px;" contenteditable="true" data-subject="${sub.id}" data-field="max">${maxVal}</td>`
+          : `<td class="hist-max-edit" data-subject="${sub.id}" title="Click to correct this month's max marks for ${escapeHtml(sub.name)}" style="text-align:center;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline dotted;">${maxVal}</td>`;
+        return `<td class="num-cell" style="text-align:center;" contenteditable="true" data-student="${stu.id}" data-subject="${sub.id}" data-field="current">${cur !== null ? cur : ''}</td>` + _maxCellEdit;
       }
 
       const obtainedCell = cur !== null
@@ -6558,13 +6646,7 @@ function renderMarksTable(){
       if(selectedMonth===prevKey){
         STATE.marks.forEach(m=>{ if(m.subjectId===sub.id && m.prev!=null) m.maxPrev = n; });
       }
-      saveState();
-      renderMarksTable();
-      renderReport();
-      renderRanking();
-      renderOverview();
-      if(typeof renderDashboard==='function') renderDashboard();
-      if(typeof renderDashOverallAvg==='function') renderDashOverallAvg();
+      refreshAllMarksViews();
     });
   });
 
@@ -6594,16 +6676,45 @@ function renderMarksTable(){
     });
   });
   wrap.querySelectorAll('td[data-field="current"]').forEach(td=>{
-    td.addEventListener('blur', ()=>{
-      const val = td.textContent.trim();
-      const mark = getOrCreateMark(td.dataset.student, td.dataset.subject);
-      mark.current = val==='' ? null : (parseFloat(val)||0);
-      syncMarkCurrentToHistory(mark);
-      saveState();
-      renderMarksTable();
-      renderReport();
-      renderRanking();
-      renderOverview();
+    td.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        // Enter = save this cell and jump to the same subject in the next student's row
+        const cells = Array.from(wrap.querySelectorAll('td[data-field="current"][data-subject="'+td.dataset.subject+'"]'));
+        const next = cells[cells.indexOf(td)+1];
+        if(next){ next.focus(); } else { td.blur(); }
+      }
+    });
+    td.addEventListener('blur', (e)=>{
+      const raw = td.textContent.trim();
+      const existing = (selectedMonth === activeMonth)
+        ? (()=>{ const m = STATE.marks.find(x=>x.studentId===td.dataset.student && x.subjectId===td.dataset.subject); return m && m.current!=null ? m.current : null; })()
+        : historyValue(td.dataset.student, td.dataset.subject);
+      let value = null;
+      if(raw !== ''){
+        value = Number(raw.replace(',', '.'));
+        if(!isFinite(value) || value < 0){
+          alert('Please enter a valid number (0 or more).');
+          renderMarksTable();
+          return;
+        }
+        const mx = cellMaxFor(td.dataset.student, td.dataset.subject);
+        if(value > mx){
+          alert('Marks (' + value + ') cannot be more than the max marks (' + mx + ').');
+          renderMarksTable();
+          return;
+        }
+      }
+      if(value === existing) return; // nothing changed
+      // remember which cell the user is moving to so focus survives the re-render
+      const nxt = e.relatedTarget;
+      const refocus = (nxt && nxt.dataset && nxt.dataset.field === 'current') ? {s:nxt.dataset.student, sub:nxt.dataset.subject} : null;
+      setStudentMonthMark(td.dataset.student, td.dataset.subject, selectedMonth, value);
+      refreshAllMarksViews();
+      if(refocus){
+        const el = document.querySelector('#progressTableWrap td[data-field="current"][data-student="'+refocus.s+'"][data-subject="'+refocus.sub+'"]');
+        if(el) el.focus();
+      }
     });
   });
   wrap.querySelectorAll('td[data-field="max"]').forEach(td=>{
@@ -6619,13 +6730,7 @@ function renderMarksTable(){
       const _month = STATE.activeMonth || currentCalendarMonth();
       STATE.marks.forEach(m=>{ if(m.subjectId===sub.id) m.maxCurrent = newMax; });
       STATE.marksHistory.forEach(h=>{ if(h.subjectId===sub.id && h.month===_month) h.max = newMax; });
-      saveState();
-      renderMarksTable();
-      renderReport();
-      renderRanking();
-      renderOverview();
-      if(typeof renderDashboard==='function') renderDashboard();
-      if(typeof renderDashOverallAvg==='function') renderDashOverallAvg();
+      refreshAllMarksViews();
     });
   });
   wrap.querySelectorAll('.marks-del-row').forEach(btn=>{
@@ -8358,7 +8463,7 @@ function refreshReportDropdown(){
 }
 
 document.getElementById('reportStudentSelect').addEventListener('change', renderReport);
-document.getElementById('startNewMonthBtn').addEventListener('click', startNewMonth);
+// (Start New Month button removed — months now follow the CSV month you import, or the "Fix current month" button in Progress.)
 
 document.getElementById('reportAddStudentBtn').addEventListener('click', ()=>{
   const stu = {id:uid('stu'), name:'New Student', roll:'', cls:'—', photo:''};
@@ -8579,11 +8684,10 @@ function renderReport(){
       td.addEventListener('blur', ()=>{
         const val = td.textContent.trim();
         const mark = getOrCreateMark(studentId, td.dataset.subject);
-        mark.prev = val==='' ? null : (parseFloat(val)||0);
-        saveState();
-        renderReport();
-        renderRanking();
-        renderOverview();
+        const _pv = val==='' ? null : Number(val.replace(',', '.'));
+        if(_pv!==null && (!isFinite(_pv) || _pv<0)){ alert('Please enter a valid number (0 or more).'); renderReport(); return; }
+        setStudentMonthMark(studentId, td.dataset.subject, shiftMonthKey(STATE.activeMonth || currentCalendarMonth(), -1), _pv);
+        refreshAllMarksViews();
       });
     });
     tbody.querySelectorAll('td[data-field="prevTotal"]').forEach(td=>{
@@ -8603,13 +8707,10 @@ function renderReport(){
       td.addEventListener('blur', ()=>{
         const val = td.textContent.trim();
         const mark = getOrCreateMark(studentId, td.dataset.subject);
-        mark.current = val==='' ? null : (parseFloat(val)||0);
-        syncMarkCurrentToHistory(mark);
-        saveState();
-        renderReport();
-        renderRanking();
-        renderOverview();
-        renderMarksTable();
+        const _cv = val==='' ? null : Number(val.replace(',', '.'));
+        if(_cv!==null && (!isFinite(_cv) || _cv<0)){ alert('Please enter a valid number (0 or more).'); renderReport(); return; }
+        setStudentMonthMark(studentId, td.dataset.subject, STATE.activeMonth || currentCalendarMonth(), _cv);
+        refreshAllMarksViews();
       });
     });
     tbody.querySelectorAll('td[data-field="curTotal"]').forEach(td=>{
@@ -8822,6 +8923,67 @@ function syncMarkCurrentToHistory(mark){
   }else{
     STATE.marksHistory.push({ id: uid('mh'), studentId: mark.studentId, subjectId: mark.subjectId, month, value: mark.current, max: mx });
   }
+}
+
+
+// ---------------------------------------------------------------
+// ONE place that changes a single student's mark for a single month.
+// Keeps all three copies in step: marksHistory (month-tagged; feeds the
+// Dashboard / Monthly Overview / averages), plus the Report/Ranking
+// "current" slot (active month) or "prev" slot (month before it).
+// value === null clears the mark.
+// ---------------------------------------------------------------
+function setStudentMonthMark(studentId, subjectId, month, value){
+  const active = STATE.activeMonth || currentCalendarMonth();
+  const prevKey = shiftMonthKey(active, -1);
+  const isCur = (month === active);
+  const isPrev = (month === prevKey);
+  let mark = STATE.marks.find(m=>m.studentId===studentId && m.subjectId===subjectId);
+  let entry = STATE.marksHistory.find(h=>h.studentId===studentId && h.subjectId===subjectId && h.month===month);
+
+  let mx;
+  if(entry) mx = getHistoryMax(entry);
+  else if(isCur && mark) mx = getMarkMax(mark,'current');
+  else if(isPrev && mark) mx = getMarkMax(mark,'prev');
+  else mx = subjectDefaultMax(subjectId);
+
+  if(value === null){
+    if(entry) STATE.marksHistory = STATE.marksHistory.filter(h=>h!==entry);
+  }else if(entry){
+    entry.value = value;
+    if(validMax(entry.max)==null) entry.max = mx;
+  }else{
+    STATE.marksHistory.push({ id: uid('mh'), studentId, subjectId, month, value, max: mx });
+  }
+
+  if(isCur || isPrev){
+    if(!mark) mark = getOrCreateMark(studentId, subjectId);
+    if(isCur){
+      mark.current = value;
+      if(value !== null && validMax(mark.maxCurrent)==null) mark.maxCurrent = mx;
+    }else{
+      mark.prev = value;
+      if(value !== null && validMax(mark.maxPrev)==null) mark.maxPrev = mx;
+    }
+  }
+}
+
+// Re-draws every screen that shows marks, so one correction shows up
+// across the whole website immediately.
+function refreshAllMarksViews(){
+  saveState();
+  const run = (fn)=>{ try{ if(typeof window[fn]==='function') window[fn](); }catch(err){ console.error(fn+' failed:', err); } };
+  run('renderMarksTable');
+  run('renderReport');
+  run('renderRanking');
+  run('refreshOverviewDropdowns');
+  run('renderOverview');
+  run('refreshDashboardDropdown');
+  run('renderDashStudentProgress');
+  run('renderDashOverallAvg');
+  run('renderDashboard');
+  run('renderDashCompare');
+  run('renderAwardList');
 }
 
 // Explicit month rollover — this is what was missing before. Call this once
@@ -11732,9 +11894,31 @@ const FUND_COLUMNS = [
   {key:'credit', label:'Credit', width:'110px', type:'text'},
   {key:'debit', label:'Debit', width:'110px', type:'text'},
   {key:'contribution', label:'Contribution', width:'120px', type:'text'},
-  {key:'total', label:'Total', width:'110px', type:'text'},
-  {key:'current', label:'Current', width:'110px', type:'text'}
+  {key:'total', label:'Total', width:'110px', type:'text'}
 ];
+// Columns that get an automatic grand total in the footer row
+const FUND_SUM_KEYS = ['credit','debit','contribution','total'];
+
+function fundToNumber(v){
+  if(v == null) return 0;
+  const cleaned = String(v).replace(/[^0-9.\-]/g, ''); // ignores commas, Rs, spaces, etc.
+  const n = parseFloat(cleaned);
+  return isFinite(n) ? n : 0;
+}
+function fundFormat(n){
+  return n.toLocaleString(undefined, {maximumFractionDigits: 2});
+}
+// Re-adds every row and writes the sums into the footer — runs on every
+// keystroke / row add / row delete, so the totals are always live.
+function fundUpdateTotals(){
+  const sums = {};
+  FUND_SUM_KEYS.forEach(k => sums[k] = 0);
+  (STATE.fund || []).forEach(row => FUND_SUM_KEYS.forEach(k => { sums[k] += fundToNumber(row[k]); }));
+  FUND_SUM_KEYS.forEach(k => {
+    const el = document.getElementById('fundSum_' + k);
+    if(el) el.textContent = fundFormat(sums[k]);
+  });
+}
 
 function fundUpdateEditToggleBtn(){
   const btn = document.getElementById('fundEditToggleBtn');
@@ -11779,14 +11963,28 @@ function renderFund(){
     html += `<td>${fundEditMode ? `<button type="button" class="cb-del-row" data-row="${rIdx}" title="Delete row">🗑️</button>` : ''}</td>`;
     html += '</tr>';
   });
-  html += '</tbody></table>';
+  html += '</tbody>';
+  // Footer: grand total of every row, updates by itself
+  html += '<tfoot><tr style="font-weight:700;border-top:2px solid var(--line);"><td colspan="3" style="text-align:right;">TOTAL</td>';
+  FUND_COLUMNS.slice(2).forEach(col => {
+    html += FUND_SUM_KEYS.includes(col.key) ? `<td id="fundSum_${col.key}" style="font-weight:700;">0</td>` : '<td></td>';
+  });
+  html += '<td></td></tr></tfoot></table>';
   wrap.innerHTML = html;
 
+  fundUpdateTotals();
   fundUpdateEditToggleBtn();
 
   if(!fundEditMode) return; // locked — nothing below is interactive until Edit is clicked
 
   wrap.querySelectorAll('td[contenteditable="true"]').forEach(td=>{
+    td.addEventListener('input', () => {
+      const r = parseInt(td.dataset.row, 10);
+      if(STATE.fund[r]){
+        STATE.fund[r][td.dataset.key] = td.textContent.trim();
+        fundUpdateTotals();
+      }
+    });
     td.addEventListener('blur', () => {
       const r = parseInt(td.dataset.row, 10);
       const key = td.dataset.key;
@@ -11824,7 +12022,7 @@ document.getElementById('fundEditToggleBtn').addEventListener('click', () => {
 document.getElementById('fundAddRowBtn').addEventListener('click', () => {
   if(!fundEditMode){ alert('Click "Edit" first to add a row.'); return; }
   if(!STATE.fund) STATE.fund = [];
-  STATE.fund.push({id: uid('fund'), date:'', description:'', credit:'', debit:'', contribution:'', total:'', current:''});
+  STATE.fund.push({id: uid('fund'), date:'', description:'', credit:'', debit:'', contribution:'', total:''});
   saveState();
   renderFund();
 });
@@ -11832,10 +12030,12 @@ document.getElementById('fundAddRowBtn').addEventListener('click', () => {
 document.getElementById('fundDownloadCsvBtn').addEventListener('click', () => {
   const rows = STATE.fund || [];
   if(rows.length === 0){ alert('No rows in the ledger yet to download.'); return; }
-  let csv = ['S.No','Date','Description','Credit','Debit','Contribution','Total','Current'].map(csvEscape).join(',') + '\n';
+  let csv = ['S.No','Date','Description','Credit','Debit','Contribution','Total'].map(csvEscape).join(',') + '\n';
   rows.forEach((row, rIdx) => {
-    csv += [rIdx + 1, row.date, row.description, row.credit, row.debit, row.contribution, row.total, row.current].map(csvEscape).join(',') + '\n';
+    csv += [rIdx + 1, row.date, row.description, row.credit, row.debit, row.contribution, row.total].map(csvEscape).join(',') + '\n';
   });
+  const _sum = k => rows.reduce((a, r) => a + fundToNumber(r[k]), 0);
+  csv += ['', '', 'TOTAL', _sum('credit'), _sum('debit'), _sum('contribution'), _sum('total')].map(csvEscape).join(',') + '\n';
   const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -12233,7 +12433,7 @@ async function init(){
   // yet, or may have failed outright because it ran before this data was
   // ready.
   try{
-    const savedTab = localStorage.getItem('spt_active_tab');
+    const savedTab = getStartTab();
     if(savedTab){
       const btn = document.querySelector('.tab-btn[data-tab="' + savedTab + '"]');
       if(btn && btn.style.display !== 'none'){
