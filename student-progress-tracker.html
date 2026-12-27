@@ -3580,6 +3580,7 @@ html[data-theme="dark"] ::selection{
     <h3 style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
       <span><span class="dot" style="margin-right:8px;"></span>Course Progress — <span id="cpHeadingClass">Class</span> (<span id="cpHeadingYear">Year</span>) &nbsp;·&nbsp; Month: <span id="cpHeadingMonth">—</span></span>
       <button type="button" class="btn btn-outline btn-sm" id="cpEditToggleBtn" style="margin-left:auto;">✏️ Edit</button>
+      <button type="button" class="btn btn-outline btn-sm" id="cpDownloadPdfBtn">⬇ Download PDF</button>
     </h3>
     <p class="section-sub" style="margin-top:-6px;">Completed / In Progress / Total Chapters are calculated automatically from the tick marks in <strong>Course Breakup</strong> — a chapter counts as Completed only once every one of its topics is ticked; a partly-ticked chapter counts as In Progress, weighted by how many of its topics are done. Click "Edit" only if you want to type in your own numbers instead.</p>
     <div style="overflow-x:auto;" id="courseProgressTableWrap"><table><thead><tr><th>Teacher(s)</th><th>Subject</th><th>Completed Chapters</th><th>In Progress Chapters</th><th>Total Chapters</th><th>Remaining Chapters</th><th>In Progress %</th><th>Completed %</th><th>Due %</th></tr></thead><tbody><tr>
@@ -3834,7 +3835,7 @@ html[data-theme="dark"] ::selection{
       <button type="button" class="btn btn-outline btn-sm" id="downloadSampleMonthlyAttendanceBtn" style="margin-top:4px;">⬇ Download Sample CSV</button>
       <details style="margin-top:12px;">
         <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:var(--ink-soft);">📋 Required format</summary>
-        <p class="hint" style="margin-top:10px;">One row per student. First two columns are <b>Student Name</b> and <b>Roll Number</b>, followed by one column per day of the month (headed <b>1, 2, 3 … </b>up to the last day). Each cell holds that day's status: <b>P</b> (Present), <b>A</b> (Absent), <b>L</b> (Leave), or <b>T</b> (Late) — leave a cell blank for no record. Sunday columns can be left blank or marked <b>H</b>; they're always shown as holidays regardless. The file is applied to whichever month is selected below.</p>
+        <p class="hint" style="margin-top:10px;">One row per student. First two columns are <b>Student Name</b> and <b>Roll Number</b>, followed by one column per day of the month (headed <b>1, 2, 3 … </b>up to the last day). Each cell holds that day's status: <b>P</b> (Present), <b>A</b> (Absent), <b>L</b> (Leave), or <b>La</b> (Late) — leave a cell blank for no record. Sunday columns can be left blank or marked <b>H</b>; they're always shown as holidays regardless. The file is applied to whichever month is selected below.</p>
         <div style="overflow-x:auto; margin-top:8px;">
           <table>
             <thead><tr>
@@ -8083,7 +8084,7 @@ function normalizeAttendanceStatus(v){
   if(s==='present' || s==='p') return 'present';
   if(s==='absent' || s==='a') return 'absent';
   if(s==='leave' || s==='l') return 'leave';
-  if(s==='late' || s==='t') return 'late';
+  if(s==='late' || s==='la' || s==='t') return 'late';
   return null;
 }
 
@@ -8175,7 +8176,7 @@ monthlyAttendanceMonthInput.addEventListener('change', renderMonthlyAttendance);
 
 // Explicit letter codes for the monthly grid — can't just take the first
 // letter of the status name since Leave and Late would both be 'L'.
-const ATTENDANCE_STATUS_LETTERS = { present:'P', absent:'A', leave:'L', late:'T' };
+const ATTENDANCE_STATUS_LETTERS = { present:'P', absent:'A', leave:'L', late:'La' };
 
 function maPopulateYearSelect(){
   const sel = document.getElementById('maYearSelect');
@@ -8411,6 +8412,18 @@ document.getElementById('downloadSampleMonthlyAttendanceBtn').addEventListener('
 // PDF export needs no external library (which would need internet): it
 // fills the hidden print-only area and opens the browser's native print
 // dialog, where "Save as PDF" is a normal destination option.
+document.getElementById('cpDownloadPdfBtn').addEventListener('click', ()=>{
+  const source = document.querySelector('#courseProgressTableWrap table');
+  if(!source){ alert('Nothing to print yet.'); return; }
+  const table = source.cloneNode(true);
+  const originals = source.querySelectorAll('input');
+  table.querySelectorAll('input').forEach((input,i)=> input.replaceWith(originals[i].value || '—'));
+  table.querySelectorAll('button, td:nth-child(2) span').forEach(el=> el.remove());
+  const heading = document.getElementById('cpHeadingClass').parentElement.textContent.trim();
+  document.getElementById('printArea').innerHTML = `<h2 style="margin-bottom:12px;">${escapeHtml(heading)}</h2>` + table.outerHTML;
+  window.print();
+});
+
 document.getElementById('monthlyAttendanceDownloadPdfBtn').addEventListener('click', ()=>{
   if(STATE.students.length===0){ alert('Nothing to print yet.'); return; }
   const monthKey = monthlyAttendanceMonthInput.value || currentCalendarMonth();
